@@ -1,0 +1,27 @@
+# Genio 700 (MT8390) Docker 環境專用 Makefile
+
+CXX = g++
+PYTHON_CONFIG = python3-config
+
+# Pybind11 includes
+PYBIND_INCLUDES = $(shell python3 -m pybind11 --includes)
+PYTHON_INCLUDES = $(shell $(PYTHON_CONFIG) --includes)
+PYTHON_EXT_SUFFIX = $(shell python3 -c "import sysconfig; print(sysconfig.get_config_var('EXT_SUFFIX'))")
+
+NEURON_LIB_PATH = -L/lib
+NEURON_LIBS = -lneuronusdk_runtime.mtk
+
+# 確保加入 -pthread 以支援 std::thread 與 mutex
+CXXFLAGS = -O3 -Wall -shared -std=c++14 -fPIC -pthread \
+           $(PYBIND_INCLUDES) $(PYTHON_INCLUDES) \
+           -I/usr/include/neuron/api
+
+TARGET = neuron_sdk_wrapper_v2$(PYTHON_EXT_SUFFIX)
+
+all: $(TARGET)
+
+$(TARGET): neuron_wrapper_v2.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@ $(NEURON_LIB_PATH) $(NEURON_LIBS)
+
+clean:
+	rm -f $(TARGET)
