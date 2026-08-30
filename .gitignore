@@ -1,0 +1,16 @@
+*.pt
+*.tflite
+*.weights
+*.dla
+*.tar
+*.mp4
+*.bin
+*.jsonl
+__pycache__/
+*.pyc
+
+# 排除日誌與暫存
+*.log
+.vscode/
+evaluation/results/
+dataset/
