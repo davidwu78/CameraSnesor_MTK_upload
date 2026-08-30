@@ -1,0 +1,42 @@
+services:
+  camera-agent:
+    image: wu010708/camerasensor_mtk:latest
+    container_name: camerasensor_dev_env
+    privileged: true
+    ulimits:
+      rtprio: 99
+      memlock: -1
+      msgqueue: 8192000
+    network_mode: "host"
+    environment:
+      - DISPLAY=${DISPLAY}
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+      - XDG_RUNTIME_DIR=/tmp/runtime-mpc
+    volumes:
+      - ./:/app
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - $HOME/.Xauthority:/home/mpc/.Xauthority
+      - /home/ubuntu/test-h264.mp4:/tmp/test-h264.mp4
+      - $HOME/NeuronModule:/NeuronModule
+      - /$HOME/Desktop/benchmark_dla/:/app/benchmark_dla
+      - /etc/OpenCL:/etc/OpenCL:ro
+      - /usr/lib/aarch64-linux-gnu/libmali.so:/usr/lib/aarch64-linux-gnu/libmali.so:ro
+    devices:
+      - /dev:/dev
+      - /dev/mali0:/dev/mali0   
+    group_add:
+      - video
+      - render
+
+    command: >
+      sh -c "sudo chmod 666 /dev/apusys &&
+      micromamba run -n camerasensor python3 /app/LayerCamera/device_monitor_proc.py"
+      
+    # docker compose up -d
+    # docker exec -it camerasensor_dev_env bash
+    # docker compose run --rm --entrypoint bash camera-agent
+    # docker image prune
+    # docker builder prune
+    # docker builder prune -a
+      
